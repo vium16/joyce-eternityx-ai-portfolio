@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Joyce Fang | EternityX AI Portfolio</title>
+  <style>
+    :root {
+      --yellow: #ffbf14;
+      --blue: #00457c;
+      --cyan: #dff8fb;
+      --ink: #07090f;
+      --muted: #5b6678;
+      --line: #dbe6f0;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      font-family: Calibri, Arial, "Microsoft YaHei", sans-serif;
+      color: var(--ink);
+      background:
+        linear-gradient(rgba(0,69,124,0.035) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0,69,124,0.035) 1px, transparent 1px),
+        #ffffff;
+      background-size: 56px 56px;
+    }
+    main {
+      width: min(1060px, calc(100vw - 48px));
+      padding: 64px;
+      border: 1px solid var(--line);
+      border-radius: 28px;
+      background: rgba(255,255,255,0.92);
+      box-shadow: 0 28px 90px rgba(0, 69, 124, 0.12);
+    }
+    .tag {
+      display: inline-flex;
+      gap: 10px;
+      align-items: center;
+      padding: 9px 16px;
+      border-radius: 999px;
+      background: rgba(255,191,20,0.16);
+      color: var(--blue);
+      font-weight: 800;
+      letter-spacing: 0;
+      text-transform: uppercase;
+      font-size: 14px;
+    }
+    .tag::before {
+      content: "";
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--yellow);
+    }
+    h1 {
+      margin: 28px 0 16px;
+      font-size: clamp(46px, 7vw, 92px);
+      line-height: 0.95;
+      letter-spacing: 0;
+    }
+    p {
+      max-width: 760px;
+      margin: 0;
+      color: var(--muted);
+      font-size: 22px;
+      line-height: 1.55;
+    }
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 18px;
+      margin-top: 42px;
+    }
+    a {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 260px;
+      padding: 18px 24px;
+      border: 2px solid var(--blue);
+      border-radius: 999px;
+      color: #fff;
+      background: var(--blue);
+      text-decoration: none;
+      font-size: 20px;
+      font-weight: 800;
+    }
+    a.secondary {
+      color: var(--blue);
+      background: var(--cyan);
+      border-color: transparent;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <div class="tag">AI Workflow Portfolio</div>
+    <h1>Joyce Fang</h1>
+    <p>Dify workflow, agentic AI practice, BI reporting, business analysis, and AI-assisted content operations.</p>
+    <div class="actions">
+      <a href="./joyce_eternityx_ai_portfolio_zh_hant.html">Traditional Chinese</a>
+      <a class="secondary" href="./joyce_eternityx_ai_portfolio_en.html">English Version</a>
+    </div>
+  </main>
+</body>
+</html>
