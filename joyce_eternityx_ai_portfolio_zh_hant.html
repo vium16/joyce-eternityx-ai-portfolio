@@ -1,0 +1,947 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Joyce Fang | Dify Workflow 與 Agentic AI Portfolio</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;700;800;900&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+    <style>
+
+/* === THEME VARIABLES === */
+:root {
+    --stage-bg: #eef3f8;
+    --slide-bg: #ffffff;
+    --ink: #07090d;
+    --muted: #5c6673;
+    --line: #dce5ee;
+    --yellow: #ffbf14;
+    --navy: #2a405b;
+    --deep-blue: #084073;
+    --cyan: #23c3d1;
+    --soft-cyan: #e8fbfd;
+    --soft-yellow: #fff5cf;
+    --font-display: "Manrope", "Noto Sans TC", sans-serif;
+    --font-body: "Noto Sans TC", "Manrope", sans-serif;
+    --ease: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* === RESET === */
+* { box-sizing: border-box; }
+body { font-family: var(--font-body); color: var(--ink); }
+
+
+/* ===========================================
+   FIXED 16:9 STAGE: MANDATORY BASE STYLES
+   Include this ENTIRE file in every presentation.
+   Slides are authored at 1920x1080 and scaled as a whole.
+   =========================================== */
+html,
+body {
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    overflow: hidden;
+    background: var(--stage-bg, #f4f7fb);
+}
+.deck-viewport {
+    position: fixed;
+    inset: 0;
+    overflow: hidden;
+    background: var(--stage-bg, #f4f7fb);
+}
+.deck-stage {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 1920px;
+    height: 1080px;
+    overflow: hidden;
+    transform-origin: 0 0;
+    background: var(--slide-bg, #fff);
+}
+.slide {
+    position: absolute;
+    inset: 0;
+    width: 1920px;
+    height: 1080px;
+    overflow: hidden;
+    display: block;
+    visibility: hidden;
+    opacity: 0;
+    pointer-events: none;
+    background: var(--slide-bg, #fff);
+}
+.slide.active,
+.slide.visible {
+    visibility: visible;
+    opacity: 1;
+    pointer-events: auto;
+    z-index: 1;
+}
+img,
+video,
+canvas,
+svg {
+    max-width: 100%;
+    max-height: 100%;
+}
+.deck-controls {
+    position: fixed;
+    left: 50%;
+    bottom: 22px;
+    transform: translateX(-50%);
+    z-index: 1000;
+}
+@media print {
+    html,
+    body {
+        width: 1920px;
+        height: auto;
+        overflow: visible;
+        background: #fff;
+    }
+    .deck-viewport {
+        position: static;
+        overflow: visible;
+        background: #fff;
+    }
+    .deck-stage {
+        position: static;
+        width: auto;
+        height: auto;
+        transform: none !important;
+        background: none;
+    }
+    .slide {
+        position: relative;
+        display: block !important;
+        visibility: visible !important;
+        opacity: 1 !important;
+        pointer-events: auto !important;
+        width: 1920px;
+        height: 1080px;
+        break-after: page;
+        page-break-after: always;
+    }
+    .slide:last-child {
+        break-after: auto;
+        page-break-after: auto;
+    }
+    .deck-controls {
+        display: none !important;
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation: none !important;
+        transition: none !important;
+    }
+}
+
+
+/* === SHARED SLIDE LAYOUT === */
+.slide {
+    background:
+        linear-gradient(90deg, rgba(8, 64, 115, 0.035) 1px, transparent 1px),
+        linear-gradient(rgba(8, 64, 115, 0.028) 1px, transparent 1px),
+        #fff;
+    background-size: 64px 64px;
+}
+.slide::before {
+    content: "";
+    position: absolute;
+    right: -220px;
+    top: -260px;
+    width: 660px;
+    height: 660px;
+    border: 68px solid rgba(35, 195, 209, 0.15);
+    border-radius: 50%;
+}
+.slide::after {
+    content: "";
+    position: absolute;
+    left: 92px;
+    bottom: 70px;
+    width: 160px;
+    height: 10px;
+    border-radius: 999px;
+    background: var(--yellow);
+}
+.slide-inner {
+    position: relative;
+    z-index: 2;
+    width: 100%;
+    height: 100%;
+    padding: 84px 96px;
+}
+.corner-mark {
+    position: absolute;
+    z-index: 3;
+    right: 82px;
+    top: 64px;
+    width: 84px;
+    height: 84px;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    border: 2px solid rgba(8, 64, 115, 0.15);
+    background: #fff;
+    color: var(--deep-blue);
+    font: 800 28px var(--font-display);
+}
+.eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 34px;
+    padding: 7px 16px;
+    border-radius: 999px;
+    background: var(--soft-yellow);
+    color: var(--deep-blue);
+    font: 800 18px var(--font-display);
+    letter-spacing: 0;
+    text-transform: uppercase;
+}
+.eyebrow::before {
+    content: "";
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+    background: var(--yellow);
+}
+h1, h2, h3, p, ul { margin: 0; }
+h1, h2, h3 { font-family: var(--font-display); letter-spacing: 0; }
+h1 { font-size: 116px; line-height: 0.95; font-weight: 900; }
+h2 { font-size: 72px; line-height: 0.98; font-weight: 900; max-width: 1260px; }
+h3 { font-size: 27px; line-height: 1.12; font-weight: 850; }
+p, li { font-size: 23px; line-height: 1.36; color: var(--muted); }
+ul { padding-left: 26px; }
+li + li { margin-top: 10px; }
+.lead { font-size: 29px; line-height: 1.45; color: var(--navy); max-width: 900px; margin-top: 26px; }
+.reveal {
+    opacity: 1;
+    transform: none;
+    transition: none;
+}
+.visible .reveal { opacity: 1; transform: none; }
+.visible .delay-1 { transition-delay: 0s; }
+.visible .delay-2 { transition-delay: 0s; }
+
+/* === INTRO SLIDE === */
+.intro-grid {
+    display: grid;
+    grid-template-columns: 0.98fr 1.05fr;
+    gap: 58px;
+    align-items: center;
+}
+.intro-main h1 { margin-top: 30px; }
+.intro-main h2 {
+    margin-top: 18px;
+    font-size: 44px;
+    color: var(--deep-blue);
+}
+.education {
+    margin-top: 42px;
+    padding: 28px;
+    border: 1px solid var(--line);
+    border-radius: 30px;
+    background: rgba(255,255,255,0.82);
+}
+.education h3 { margin-bottom: 14px; }
+.experience-stack {
+    display: grid;
+    gap: 28px;
+}
+.experience-stack article {
+    padding: 34px 38px;
+    border-radius: 34px;
+    border: 1px solid var(--line);
+    background: rgba(255,255,255,0.92);
+    box-shadow: 0 24px 70px rgba(8,64,115,0.08);
+}
+.experience-stack h3 { margin: 12px 0 18px; color: var(--deep-blue); }
+.company-pill {
+    display: inline-flex;
+    padding: 8px 16px;
+    border-radius: 999px;
+    background: var(--yellow);
+    color: #111;
+    font: 850 18px var(--font-display);
+}
+.company-pill.blue { background: var(--soft-cyan); color: var(--deep-blue); }
+
+/* === SUMMARY SLIDE === */
+.section-heading {
+    max-width: 1220px;
+}
+.section-heading h2 { margin-top: 24px; }
+.section-heading p {
+    margin-top: 18px;
+    font-size: 29px;
+    max-width: 1180px;
+    color: var(--navy);
+}
+.summary-grid {
+    margin-top: 44px;
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 22px;
+}
+.summary-card {
+    min-height: 448px;
+    padding: 30px 28px;
+    border-radius: 34px;
+    border: 1px solid var(--line);
+    background: #fff;
+    box-shadow: 0 20px 52px rgba(42,64,91,0.07);
+}
+.summary-card span {
+    width: 62px;
+    height: 62px;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: var(--deep-blue);
+    color: #fff;
+    font: 900 22px var(--font-display);
+}
+.summary-card h3 {
+    margin-top: 30px;
+    min-height: 88px;
+    color: var(--ink);
+}
+.summary-card p { margin-top: 20px; font-size: 21px; }
+
+/* === FEATURED WORKFLOW SLIDE === */
+.compact-heading {
+    display: flex;
+    align-items: end;
+    justify-content: space-between;
+    padding-right: 120px;
+}
+.compact-heading h2 { margin-left: 28px; font-size: 61px; flex: 1; }
+.before-after {
+    margin-top: 30px;
+    display: grid;
+    grid-template-columns: 0.9fr 110px 1.38fr;
+    gap: 20px;
+    align-items: stretch;
+}
+.before-box, .after-box, .workflow-bottom article {
+    border-radius: 30px;
+    border: 1px solid var(--line);
+    background: rgba(255,255,255,0.94);
+    box-shadow: 0 20px 54px rgba(8,64,115,0.07);
+}
+.before-box, .after-box { padding: 26px 30px; min-height: 312px; }
+.before-box h3, .after-box h3, .workflow-bottom h3 { color: var(--deep-blue); margin-bottom: 18px; }
+.before-box li { font-size: 20px; }
+.big-arrow {
+    display: grid;
+    place-items: center;
+    color: var(--yellow);
+    font: 900 86px var(--font-display);
+}
+.mini-flow {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+}
+.flow-step {
+    min-height: 82px;
+    border-radius: 20px;
+    background: var(--soft-cyan);
+    padding: 14px 14px;
+    border: 1px solid rgba(35,195,209,0.23);
+}
+.flow-step span {
+    color: var(--deep-blue);
+    font: 900 15px var(--font-display);
+}
+.flow-step p {
+    margin-top: 6px;
+    color: #20364d;
+    font-size: 18px;
+    line-height: 1.22;
+}
+.workflow-bottom {
+    margin-top: 22px;
+    display: grid;
+    grid-template-columns: 1.05fr 1.1fr 1fr;
+    gap: 22px;
+}
+.workflow-bottom article {
+    min-height: 356px;
+    padding: 26px 28px;
+}
+.pill-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+.pill-grid span {
+    padding: 9px 13px;
+    border-radius: 999px;
+    background: #f4f8fb;
+    border: 1px solid var(--line);
+    color: var(--deep-blue);
+    font: 800 17px var(--font-display);
+}
+.workflow-bottom li { font-size: 19px; line-height: 1.26; }
+.gain-card {
+    background: linear-gradient(135deg, #fff, #fff7d7) !important;
+}
+
+/* === SKILLS SLIDE === */
+.skill-stack {
+    margin-top: 38px;
+    display: grid;
+    gap: 22px;
+}
+.skill-flow {
+    display: grid;
+    grid-template-columns: 360px 1fr;
+    gap: 28px;
+    align-items: center;
+    padding: 28px 30px;
+    border: 1px solid var(--line);
+    border-radius: 30px;
+    background: #fff;
+    box-shadow: 0 20px 50px rgba(42,64,91,0.07);
+}
+.skill-flow h3 { color: var(--deep-blue); }
+.vertical-flow {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+.vertical-flow span {
+    position: relative;
+    padding: 10px 14px;
+    border-radius: 999px;
+    background: var(--soft-cyan);
+    color: #102f49;
+    border: 1px solid rgba(35,195,209,0.24);
+    font: 800 19px var(--font-display);
+}
+.vertical-flow span + span::before {
+    content: "→";
+    position: absolute;
+    left: -18px;
+    color: var(--yellow);
+}
+
+/* === RED NOTE SLIDE === */
+.rednote-grid {
+    display: grid;
+    grid-template-columns: 0.78fr 1.2fr;
+    gap: 54px;
+    align-items: center;
+}
+.rednote-main h2 { margin-top: 24px; }
+.metric {
+    margin-top: 42px;
+    display: inline-flex;
+    padding: 26px 34px;
+    border-radius: 32px;
+    background: var(--yellow);
+    color: #111;
+    font: 900 44px var(--font-display);
+}
+.flow-line {
+    margin-top: 32px;
+    padding: 24px 28px;
+    border-radius: 26px;
+    background: #fff;
+    border: 1px solid var(--line);
+    color: var(--deep-blue);
+    font-size: 26px;
+}
+.operation-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+}
+.operation-card {
+    min-height: 238px;
+    padding: 30px;
+    border-radius: 32px;
+    background: #fff;
+    border: 1px solid var(--line);
+    box-shadow: 0 18px 48px rgba(42,64,91,0.07);
+}
+.operation-card h3 { color: var(--deep-blue); margin-bottom: 18px; }
+.operation-card p { font-size: 23px; }
+
+/* === CLOSING SLIDE === */
+.closing-layout {
+    display: grid;
+    grid-template-columns: 1.08fr 0.92fr;
+    gap: 68px;
+    align-items: center;
+}
+.closing-copy h2 { margin-top: 26px; font-size: 84px; }
+blockquote {
+    margin-top: 40px;
+    padding: 34px 40px;
+    border-left: 12px solid var(--yellow);
+    border-radius: 26px;
+    background: #fff;
+    color: var(--navy);
+    font: 800 34px/1.38 var(--font-display);
+    box-shadow: 0 20px 54px rgba(8,64,115,0.08);
+}
+.closing-loop {
+    position: relative;
+    width: 690px;
+    min-height: 760px;
+    padding: 32px 32px 32px 92px;
+    border-radius: 46px;
+    border: 1px solid rgba(8,64,115,0.13);
+    background:
+        radial-gradient(circle at 18% 18%, rgba(255,191,20,0.24), transparent 28%),
+        radial-gradient(circle at 84% 24%, rgba(35,195,209,0.22), transparent 32%),
+        linear-gradient(145deg, rgba(255,255,255,0.96), rgba(236,250,252,0.86));
+    box-shadow: 0 30px 80px rgba(8,64,115,0.10);
+}
+.closing-loop::before {
+    content: "";
+    position: absolute;
+    left: 42px;
+    top: 102px;
+    bottom: 102px;
+    width: 6px;
+    border-radius: 999px;
+    background: linear-gradient(var(--yellow), var(--cyan), var(--deep-blue));
+}
+.closing-loop::after {
+    content: "↺";
+    position: absolute;
+    left: 13px;
+    bottom: 50px;
+    width: 62px;
+    height: 62px;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: var(--yellow);
+    color: var(--ink);
+    font: 900 34px var(--font-display);
+    box-shadow: 0 14px 30px rgba(255,191,20,0.35);
+}
+.loop-core {
+    position: absolute;
+    right: 34px;
+    top: 34px;
+    width: 174px;
+    height: 174px;
+    display: grid;
+    place-items: center;
+    text-align: center;
+    border-radius: 50%;
+    background: var(--deep-blue);
+    color: #fff;
+    font: 900 21px/1.12 var(--font-display);
+    box-shadow: inset 0 0 0 10px rgba(255,255,255,0.12), 0 20px 48px rgba(8,64,115,0.24);
+}
+.loop-steps {
+    display: grid;
+    gap: 16px;
+    padding-right: 132px;
+}
+.loop-step {
+    position: relative;
+    display: grid;
+    grid-template-columns: 64px 1fr;
+    gap: 18px;
+    align-items: center;
+    min-height: 112px;
+    padding: 18px 20px;
+    border-radius: 30px;
+    background: rgba(255,255,255,0.9);
+    border: 1px solid var(--line);
+}
+.loop-step > span {
+    width: 58px;
+    height: 58px;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: var(--soft-cyan);
+    color: var(--deep-blue);
+    font: 900 20px var(--font-display);
+}
+.loop-step h3 {
+    color: var(--deep-blue);
+    font-size: 24px;
+    margin-bottom: 7px;
+}
+.loop-step p {
+    font-size: 19px;
+    line-height: 1.26;
+    color: #415265;
+}
+.loop-step:nth-child(1),
+.loop-step:nth-child(2) {
+    margin-right: 76px;
+}
+.loop-step:nth-child(4),
+.loop-step:nth-child(5) {
+    margin-left: 54px;
+}
+
+/* === CONTROLS === */
+.deck-controls {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 10px 14px;
+    border-radius: 999px;
+    background: rgba(255,255,255,0.94);
+    border: 1px solid rgba(8,64,115,0.12);
+    box-shadow: 0 12px 34px rgba(8,64,115,0.12);
+}
+.deck-controls button {
+    border: 0;
+    border-radius: 999px;
+    padding: 10px 18px;
+    background: var(--deep-blue);
+    color: #fff;
+    font: 800 14px var(--font-display);
+    cursor: pointer;
+}
+.deck-controls button:disabled { opacity: 0.35; cursor: default; }
+#slideCounter {
+    min-width: 54px;
+    text-align: center;
+    color: var(--deep-blue);
+    font: 900 15px var(--font-display);
+}
+
+    </style>
+</head>
+<body>
+    <div class="deck-viewport" aria-label="Joyce Fang | Dify Workflow 與 Agentic AI Portfolio">
+        <main class="deck-stage" id="deckStage">
+
+        <section class="slide intro-slide">
+            <div class="corner-mark">01</div>
+            <div class="orbital orbital-a"></div>
+            <div class="slide-inner intro-grid">
+                <div class="intro-main reveal">
+                    <div class="eyebrow">AI Workflow Portfolio</div>
+                    <h1>Joyce Fang</h1>
+                    <h2>Dify Workflow 與 Agentic AI Portfolio</h2>
+                    <p class="lead">我做過 BI reporting、business analysis、Dify workflow、agentic AI practice、AI-assisted content operations。我的定位是把業務問題拆成數據結構、流程、驗證規則和可交付 output。</p>
+                    <div class="education">
+                        <h3>Education</h3>
+                        <ul><li>本科：CUHK Shenzhen，Global Supply Chain and Marketing</li>
+<li>碩士：HKU，Business Analytics</li></ul>
+                    </div>
+                </div>
+                <div class="experience-stack reveal delay-2">
+                    <article>
+                        <div class="company-pill">Maxim’s Group</div>
+                        <h3>Restaurant group in-house</h3>
+                        <ul><li>用 Python / SQL 做 sales、customer、coupon、retention、platform migration 相關市場與業務分析</li>
+<li>用 RFM、ACCA 等模型拆解 customer value、retention、campaign response、coupon performance</li>
+<li>做 multi-system（POS / CRM / BIA）數據口徑對齊、item classification、schema consistency、data type checks，把底層數據治理成可分析口徑</li>
+<li>參與 Dify + Claude market / promotion memo workflow，輸出結構化字段和門店可執行信息</li></ul>
+                    </article>
+                    <article>
+                        <div class="company-pill">Leading Edge Group</div>
+                        <h3>Consulting delivery</h3>
+                        <ul><li>項目：ROI dashboard + automated financial report</li>
+<li>Stack：Azure SQL、Synapse、Fabric、Power BI / Tableau extract、Databricks / ETL 相關交付</li>
+<li>Workflow：client requirement breakdown → workshop → field definition → calculation logic → ETL / reporting pipeline → data validation → dashboard issue tracing → acceptance criteria → user guide</li>
+<li>把客戶需求轉成字段、計算口徑、報表邏輯和可驗收交付物</li></ul>
+                    </article>
+                </div>
+            </div>
+        </section>
+
+        <section class="slide summary-slide">
+            <div class="corner-mark">02</div>
+            <div class="slide-inner">
+                <div class="section-heading reveal">
+                    <div class="eyebrow">Project Summary</div>
+                    <h2>從業務資料到可交付 workflow</h2>
+                    <p>這組項目覆蓋餐飲業務資料處理、Codex skill 實踐、信息監測、Red Note 內容運營，以及 client-ready output design。</p>
+                </div>
+                <div class="summary-grid"><article class="summary-card reveal">
+                <span>01</span>
+                <h3>Dify business workflow</h3>
+                <p>Market / promotion memo → fields → checklist → report / WhatsApp output</p>
+            </article>
+<article class="summary-card reveal">
+                <span>02</span>
+                <h3>Codex agentic AI practice</h3>
+                <p>把重複任務拆成 source rules、schema、validation、HTML output 和可安裝 skill</p>
+            </article>
+<article class="summary-card reveal">
+                <span>03</span>
+                <h3>Market information monitoring</h3>
+                <p>資料來源規則、分類、去重、驗證和 dashboard 交付</p>
+            </article>
+<article class="summary-card reveal">
+                <span>04</span>
+                <h3>Red Note content operation</h3>
+                <p>熱門話題整理、標籤庫、AI 文案草稿、人工潤色和發布版本</p>
+            </article>
+<article class="summary-card reveal">
+                <span>05</span>
+                <h3>Client-ready output design</h3>
+                <p>把分析結果整理成業務方能讀、能查、能採取行動的交付物</p>
+            </article></div>
+            </div>
+        </section>
+
+        <section class="slide workflow-slide">
+            <div class="corner-mark">03</div>
+            <div class="slide-inner">
+                <div class="compact-heading reveal">
+                    <div class="eyebrow">Featured Project</div>
+                    <h2>Maxim’s Dify Market Memo Workflow</h2>
+                </div>
+                <div class="before-after reveal delay-1">
+                    <article class="before-box">
+                        <h3>Before</h3>
+                        <ul><li>marketing / operations team 人工讀 memo</li>
+<li>整理 brand、product、price、date、promotion mechanics</li>
+<li>判斷不同門店要做的 action</li>
+<li>再寫 report 或 WhatsApp message</li>
+<li>門店還要從長 memo 找本店相關價格、日期、渠道和執行條件</li></ul>
+                    </article>
+                    <div class="big-arrow">→</div>
+                    <article class="after-box">
+                        <h3>After</h3>
+                        <div class="mini-flow"><div class="flow-step"><span>01</span><p>memo input</p></div>
+<div class="flow-step"><span>02</span><p>Dify extraction</p></div>
+<div class="flow-step"><span>03</span><p>validation</p></div>
+<div class="flow-step"><span>04</span><p>exception routing</p></div>
+<div class="flow-step"><span>05</span><p>branch-specific checklist</p></div>
+<div class="flow-step"><span>06</span><p>store confirmation</p></div>
+<div class="flow-step"><span>07</span><p>report / WhatsApp output</p></div></div>
+                    </article>
+                </div>
+                <div class="workflow-bottom reveal delay-2">
+                    <article>
+                        <h3>Field schema</h3>
+                        <div class="pill-grid"><span>brand</span>
+<span>product</span>
+<span>price</span>
+<span>date</span>
+<span>promotion mechanics</span>
+<span>channel</span>
+<span>branch condition</span>
+<span>outlet action</span>
+<span>source evidence</span>
+<span>needs_review</span></div>
+                    </article>
+                    <article>
+                        <h3>QA / review points</h3>
+                        <ul><li>price / date / product scope / outlet scope</li>
+<li>promotion condition / unsupported claim</li>
+<li>price conflict / date conflict</li>
+<li>all stores vs selected outlets</li>
+<li>original price vs promotion price</li>
+<li>source date vs promotion date</li></ul>
+                    </article>
+                    <article class="gain-card">
+                        <h3>Efficiency gain</h3>
+                        <ul><li>POC 估算：每份 memo 人工整理約 5–8 分鐘 → clean case review 約 1–2 分鐘</li>
+<li>門店由通讀整份 memo → 約 30–60 秒掃本店 action list、有效日期和執行條件</li>
+<li>以 exception rate、review time、field accuracy 追蹤迭代效果</li></ul>
+                    </article>
+                </div>
+            </div>
+        </section>
+
+        <section class="slide skills-slide">
+            <div class="corner-mark">04</div>
+            <div class="slide-inner">
+                <div class="section-heading reveal">
+                    <div class="eyebrow">Codex Practice</div>
+                    <h2>Skill-building Practice With Codex</h2>
+                    <p>我用 Codex 做過幾個可下載或可重複使用的 skill：有腳本、有模板、有驗證步驟，也有可以直接打開的 HTML / PNG output。</p>
+                </div>
+                <div class="skill-stack"><article class="skill-flow reveal">
+                <h3>Daily News / AI Builder Skill</h3>
+                <div class="vertical-flow"><span>source rules</span><span>collection</span><span>schema</span><span>deduplication</span><span>validation</span><span>HTML dashboard</span><span>installable skill</span></div>
+            </article>
+<article class="skill-flow reveal">
+                <h3>LeetCode SQL Training Skill</h3>
+                <div class="vertical-flow"><span>problem bank</span><span>daily selection</span><span>training board</span><span>user answer</span><span>correction</span><span>recap HTML</span></div>
+            </article>
+<article class="skill-flow reveal">
+                <h3>Debate Recap Cards Skill</h3>
+                <div class="vertical-flow"><span>transcript</span><span>argument segmentation</span><span>rebuttal tagging</span><span>card spec</span><span>editorial check</span><span>PNG / manifest</span></div>
+            </article></div>
+            </div>
+        </section>
+
+        <section class="slide rednote-slide">
+            <div class="corner-mark">05</div>
+            <div class="slide-inner rednote-grid">
+                <div class="rednote-main reveal">
+                    <div class="eyebrow">AI-assisted Content Operation</div>
+                    <h2>Red Note 內容運營</h2>
+                    <div class="metric">1 個月約 3w 點讚收藏</div>
+                    <p class="flow-line">topic bank → tagged content database → AI draft → human polishing → publish-ready copy</p>
+                </div>
+                <div class="operation-grid"><article class="operation-card reveal">
+                <h3>Topic monitoring</h3>
+                <p>整理多平台熱門話題、評論方向、用戶痛點、標題結構</p>
+            </article>
+<article class="operation-card reveal">
+                <h3>Tag database</h3>
+                <p>按人群、場景、情緒、產品賣點、內容形式打標籤，輸入飛書多維表格</p>
+            </article>
+<article class="operation-card reveal">
+                <h3>AI production</h3>
+                <p>用 AI 輔助生成腳本、標題、封面文案、短視頻剪輯思路和發布變體</p>
+            </article>
+<article class="operation-card reveal">
+                <h3>Review</h3>
+                <p>人工檢查平台感、事實準確性、品牌邊界和表達風險</p>
+            </article></div>
+            </div>
+        </section>
+
+        <section class="slide closing-slide">
+            <div class="corner-mark">06</div>
+            <div class="slide-inner closing-layout">
+                <div class="closing-copy reveal">
+                    <div class="eyebrow">Working Direction</div>
+                    <h2>From Reporting To Agentic AI</h2>
+                    <blockquote>Report、dashboard、brief 是交付形式。我更重視背後的運作系統：業務情境、數據結構、workflow 設計、輸出驗證，以及業務團隊可以直接採取的行動。</blockquote>
+                </div>
+                <div class="closing-loop reveal delay-2">
+                    <div class="loop-core">Agentic<br>Operating<br>System</div>
+                    <div class="loop-steps"><article class="loop-step">
+                <span>01</span>
+                <div>
+                    <h3>業務情境</h3>
+                    <p>先理解客戶、門店、campaign 和決策場景</p>
+                </div>
+            </article>
+<article class="loop-step">
+                <span>02</span>
+                <div>
+                    <h3>數據結構</h3>
+                    <p>把來源、字段、口徑和例外狀態整理清楚</p>
+                </div>
+            </article>
+<article class="loop-step">
+                <span>03</span>
+                <div>
+                    <h3>Workflow 設計</h3>
+                    <p>讓 Dify / Codex 按固定節點處理和路由</p>
+                </div>
+            </article>
+<article class="loop-step">
+                <span>04</span>
+                <div>
+                    <h3>輸出驗證</h3>
+                    <p>檢查來源、字段、衝突和低置信度 case</p>
+                </div>
+            </article>
+<article class="loop-step">
+                <span>05</span>
+                <div>
+                    <h3>業務行動</h3>
+                    <p>輸出 report、dashboard、brief 或 action list</p>
+                </div>
+            </article></div>
+                </div>
+            </div>
+        </section>
+        </main>
+    </div>
+    <nav class="deck-controls" aria-label="Slide navigation">
+        <button id="prevSlide" type="button">上一頁</button>
+        <span id="slideCounter">1/6</span>
+        <button id="nextSlide" type="button">下一頁</button>
+    </nav>
+    <script>
+
+class SlidePresentation {
+    constructor() {
+        this.slides = Array.from(document.querySelectorAll('.slide'));
+        this.stage = document.getElementById('deckStage');
+        this.currentSlide = 0;
+        this.prevButton = document.getElementById('prevSlide');
+        this.nextButton = document.getElementById('nextSlide');
+        this.counter = document.getElementById('slideCounter');
+        this.setupStageScale();
+        this.setupKeyboardNav();
+        this.setupTouchNav();
+        this.setupButtons();
+        this.showSlide(0);
+    }
+    setupStageScale() {
+        const scale = () => {
+            const factor = Math.min(window.innerWidth / 1920, window.innerHeight / 1080);
+            const x = (window.innerWidth - 1920 * factor) / 2;
+            const y = (window.innerHeight - 1080 * factor) / 2;
+            this.stage.style.transform = `translate(${x}px, ${y}px) scale(${factor})`;
+        };
+        scale();
+        window.addEventListener('resize', scale);
+    }
+    setupKeyboardNav() {
+        document.addEventListener('keydown', (event) => {
+            if (event.key === 'ArrowRight' || event.key === ' ' || event.key === 'PageDown') {
+                event.preventDefault();
+                this.next();
+            }
+            if (event.key === 'ArrowLeft' || event.key === 'PageUp') {
+                event.preventDefault();
+                this.previous();
+            }
+        });
+    }
+    setupTouchNav() {
+        let startX = 0;
+        window.addEventListener('touchstart', (event) => {
+            startX = event.touches[0].clientX;
+        }, { passive: true });
+        window.addEventListener('touchend', (event) => {
+            const delta = event.changedTouches[0].clientX - startX;
+            if (Math.abs(delta) > 80) {
+                if (delta < 0) this.next();
+                else this.previous();
+            }
+        }, { passive: true });
+    }
+    setupButtons() {
+        this.prevButton.addEventListener('click', () => this.previous());
+        this.nextButton.addEventListener('click', () => this.next());
+    }
+    showSlide(index) {
+        this.currentSlide = Math.max(0, Math.min(index, this.slides.length - 1));
+        this.slides.forEach((slide, i) => {
+            slide.classList.toggle('active', i === this.currentSlide);
+            slide.classList.toggle('visible', i === this.currentSlide);
+        });
+        this.prevButton.disabled = this.currentSlide === 0;
+        this.nextButton.disabled = this.currentSlide === this.slides.length - 1;
+        this.counter.textContent = `${this.currentSlide + 1}/${this.slides.length}`;
+    }
+    next() {
+        this.showSlide(this.currentSlide + 1);
+    }
+    previous() {
+        this.showSlide(this.currentSlide - 1);
+    }
+}
+window.addEventListener('DOMContentLoaded', () => new SlidePresentation());
+
+    </script>
+</body>
+</html>
